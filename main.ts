@@ -30,5 +30,12 @@ writeFileSync(outFile, REVIEW + "\n", "utf8");
 const back = readFileSync(outFile, "utf8");
 if (back !== REVIEW + "\n") fail("read-back mismatch on entry.txt");
 if (back.length !== REVIEW.length + 1) fail("byte/character length mismatch");
+if (!back.endsWith("\n") || back.slice(0, -1).includes("\n")) {
+  fail("entry.txt must be exactly one line plus one trailing newline");
+}
+const byteLen = Buffer.byteLength(back, "utf8");
+if (byteLen !== Buffer.byteLength(REVIEW, "utf8") + 1) {
+  fail("byte length mismatch on entry.txt");
+}
 
 console.log(`wrote ${outFile} (${REVIEW.length} characters, 1 line)`);
