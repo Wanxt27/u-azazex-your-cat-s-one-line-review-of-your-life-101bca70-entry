@@ -1,0 +1,34 @@
+// Your Cat's One-Line Review of Your Life Choices — make.fun entry.
+//
+// The program writes one line — the review the cat would write about its
+// human's life choices — to $OUTPUT_DIR/entry.txt (default /output).
+// The gate: /output/entry.txt must be UTF-8 text of 1-199 characters,
+// not only whitespace, exactly one line.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const REVIEW =
+  "You traded nine lives' worth of naps for a glowing rectangle, call instant noodles dinner, and still expect me to respect your 'busy' — so I knocked your plant over. You're welcome.";
+
+const outDir = process.env.OUTPUT_DIR ?? "/output";
+const outFile = join(outDir, "entry.txt");
+
+function fail(message: string): never {
+  console.error(`entry: ${message}`);
+  process.exit(1);
+}
+
+if (REVIEW.length < 1 || REVIEW.length > 199) {
+  fail(`review is ${REVIEW.length} characters, gate needs 1-199`);
+}
+if (REVIEW.trim().length === 0) fail("review is only whitespace");
+if (/[\r\n]/.test(REVIEW)) fail("review must be exactly one line");
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(outFile, REVIEW + "\n", "utf8");
+
+const back = readFileSync(outFile, "utf8");
+if (back !== REVIEW + "\n") fail("read-back mismatch on entry.txt");
+if (back.length !== REVIEW.length + 1) fail("byte/character length mismatch");
+
+console.log(`wrote ${outFile} (${REVIEW.length} characters, 1 line)`);
