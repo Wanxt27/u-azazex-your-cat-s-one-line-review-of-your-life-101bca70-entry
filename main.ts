@@ -5,6 +5,7 @@
 // The gate: /output/entry.txt must be UTF-8 text of 1-199 characters,
 // not only whitespace, exactly one line.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 const REVIEW =
@@ -37,5 +38,9 @@ const byteLen = Buffer.byteLength(back, "utf8");
 if (byteLen !== Buffer.byteLength(REVIEW, "utf8") + 1) {
   fail("byte length mismatch on entry.txt");
 }
+// Strict UTF-8 round-trip: the file must decode as UTF-8 with no errors.
+const raw = readFileSync(outFile);
+new TextDecoder("utf-8", { fatal: true }).decode(raw);
+const digest = createHash("sha256").update(raw).digest("hex");
 
-console.log(`wrote ${outFile} (${REVIEW.length} characters, 1 line)`);
+console.log(`wrote ${outFile} (${REVIEW.length} characters, 1 line, sha256 ${digest})`);
